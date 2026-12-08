@@ -1,14 +1,27 @@
 <?php
     session_start();
-    date_default_timezone_set("Europe/Madrid");
+    require __DIR__ . '/inc/datos.php';
+    require __DIR__ . '/inc/funciones.php';
+    requerirSesion();
+    inicializarReservas();
 
-    if (!isset($_SESSION["usuario"])) {
-        header("Location: login.php");
-        exit;
+    //RESERVA DE PRUEBA LUEGO BORRAR
+    if (empty($_SESSION['reservas'])) {
+        $_SESSION['reservas'][] = [
+            'id' => 'r1',
+            'usuario' => $_SESSION['usuario'],
+            'sala_id' => 'norte',
+            'fecha' => date('Y-m-d', strtotime('+2 days')),
+            'hora_inicio' => '16:00',
+            'duracion' => 1,
+            'motivo' => 'Prueba',
+            'estado' => 'activa',
+        ];
     }
-
-    $nombre = $_SESSION["usuario"];
-        
+    $nombre = USUARIOS[$_SESSION['usuario']]['nombre'];
+    $proxima = proximaReserva($_SESSION['usuario']);
+    
+    
 ?>
 
 
@@ -40,8 +53,16 @@
         </ul>
 
         <section>
-            <h2>Próxima reserva:</h2>
-            <p>Sala Norte<br>18/11/2026 16:00-17:00</p>
+            <?php if ($proxima === null) { ?>
+                <p>No tienes reservas próximas</p>
+            <?php } else { ?>
+                <h2>Próxima reserva:</h2>
+                <p>
+                    <?php echo htmlspecialchars(SALAS[$proxima['sala_id']]['nombre'], ENT_QUOTES, 'UTF-8'); ?> ·
+                    <?php echo date('d/m/Y', strtotime($proxima['fecha'])); ?> ·
+                    <?php echo htmlspecialchars($proxima['hora_inicio'], ENT_QUOTES, 'UTF-8'); ?>–<?php echo date('H:i', finReserva($proxima)); ?>
+                </p>
+            <?php } ?>
         </section>
 
         <p><small>Aviso: las reservas de esta demo se conservan solo mientras dura la sesión.</small></p>

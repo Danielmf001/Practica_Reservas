@@ -1,12 +1,8 @@
 <?php
     session_start();
+    require __DIR__ . '/inc/datos.php';
     $error = '';
-    $usuarioValor = '';
-    $usuarios = [ 
-        'ana'  => ['nombre' => 'Ana',  'password' => '1234'], 
-        'luis' => ['nombre' => 'Luis', 'password' => 'abcd'],
-        'maria' => ['nombre' => 'Maria', 'password' => 'swed'],
-    ]; 
+    $usuarioValor = ''; 
 
     if (isset($_SESSION["usuario"])) {
         header('Location: index.php');
@@ -19,7 +15,7 @@
         $nombre = trim($_POST["usuario"]);
         $contraseña = ($_POST["contraseña"]);
         $usuarioValor = $nombre;
-        if (isset($usuarios[$nombre]) && $usuarios[$nombre]['password'] === $contraseña) {
+        if (isset(USUARIOS[$nombre]) && USUARIOS[$nombre]['password'] === $contraseña) {
             $_SESSION["usuario"] = $nombre;
             if (isset($_POST["recordar"])) {
                 setcookie("usuario_recordado", $nombre, time() + 30*24*60*60, '/'); //Creamos la cookie para 30 dias
